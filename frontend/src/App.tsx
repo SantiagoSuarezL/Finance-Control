@@ -1,35 +1,69 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { FinanceProvider } from './context/FinanceContext';
+import Dashboard from './components/Dashboard';
+import MovementList from './components/MovementList';
+import MovementForm from './components/MovementForm';
+import Sidebar, { HeaderTop } from './components/Sidebar';
+import DataWheel from './components/DataWheel';
+import { Plus } from 'lucide-react';
+import type { Movement } from './types';
+import './App.css';
 
-function App() {
-  const [count, setCount] = useState(0)
+function AppContent() {
+  const [showForm, setShowForm] = useState(false);
+  const [editingMovement, setEditingMovement] = useState<Movement | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className={`app-layout ${isSidebarOpen ? 'sidebar-open' : ''}`}>
+      <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <main className="main-content">
+        <HeaderTop onMenuClick={() => setIsSidebarOpen(true)} />
+
+        <div className="dashboard-container">
+          <div className="col-left">
+            <div className="glass card-glass add-movement-banner">
+              <h2>Añadir Movimiento</h2>
+              <button
+                className="btn-add-plus"
+                onClick={() => setShowForm(true)}
+              >
+                <Plus size={24} />
+              </button>
+            </div>
+
+            <Dashboard />
+          </div>
+
+          <div className="col-right">
+            <MovementList onEdit={(m) => {
+              setEditingMovement(m);
+              setShowForm(true);
+            }} />
+            <DataWheel />
+          </div>
+        </div>
+
+        {showForm && (
+          <MovementForm
+            onClose={() => {
+              setShowForm(false);
+              setEditingMovement(null);
+            }}
+            initialMovement={editingMovement}
+          />
+        )}
+      </main>
+    </div>
+  );
 }
 
-export default App
+function App() {
+  return (
+    <FinanceProvider>
+      <AppContent />
+    </FinanceProvider>
+  );
+}
+
+export default App;
